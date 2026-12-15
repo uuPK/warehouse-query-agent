@@ -1,0 +1,166 @@
+[
+  {
+    "code": "current",
+    "question": "现在 SO-1001 本单可用库存和缺口分别是多少？",
+    "difficulty": "simple",
+    "sql": "SELECT order_no,available_qty,shortage_qty FROM mart.current_order_stock WHERE order_no='SO-1001' LIMIT 1",
+    "rows": [
+      [
+        "SO-1001",
+        60,
+        10
+      ]
+    ]
+  },
+  {
+    "code": "enough",
+    "question": "SO-1002 当前可以发多少件，发货缺口是多少？",
+    "difficulty": "simple",
+    "sql": "SELECT order_no,available_qty,shortage_qty FROM mart.current_order_stock WHERE order_no='SO-1002' LIMIT 1",
+    "rows": [
+      [
+        "SO-1002",
+        65,
+        0
+      ]
+    ]
+  },
+  {
+    "code": "zero",
+    "question": "复核 SO-1003 当前可用量、缺口和复核状态。",
+    "difficulty": "medium",
+    "sql": "SELECT order_no,available_qty,shortage_qty,review_status FROM mart.current_order_stock WHERE order_no='SO-1003' LIMIT 1",
+    "rows": [
+      [
+        "SO-1003",
+        0,
+        40,
+        "shortage"
+      ]
+    ]
+  },
+  {
+    "code": "missing",
+    "question": "请给出 SO-1004 当前可用量、缺口以及复核状态。",
+    "difficulty": "medium",
+    "sql": "SELECT order_no,available_qty,shortage_qty,review_status FROM mart.current_order_stock WHERE order_no='SO-1004' LIMIT 1",
+    "rows": [
+      [
+        "SO-1004",
+        null,
+        null,
+        "data_missing"
+      ]
+    ]
+  },
+  {
+    "code": "before",
+    "question": "2026-12-08 09:59 时 SO-1001 的可用量和缺口是多少？",
+    "difficulty": "medium",
+    "sql": "SELECT order_no,available_qty,shortage_qty FROM mart.order_stock_history WHERE order_no='SO-1001' AND effective_from<='2026-12-08 09:59' AND effective_to>'2026-12-08 09:59' LIMIT 1",
+    "rows": [
+      [
+        "SO-1001",
+        70,
+        0
+      ]
+    ]
+  },
+  {
+    "code": "release",
+    "question": "2026-12-08 11:00 时 SO-1001 的可用量和缺口是多少？",
+    "difficulty": "medium",
+    "sql": "SELECT order_no,available_qty,shortage_qty FROM mart.order_stock_history WHERE order_no='SO-1001' AND effective_from<='2026-12-08 11:00' AND effective_to>'2026-12-08 11:00' LIMIT 1",
+    "rows": [
+      [
+        "SO-1001",
+        70,
+        0
+      ]
+    ]
+  },
+  {
+    "code": "evidence",
+    "question": "列出2026-12-08 10:00订单 SO-1001 的冻结和预留记录编号及其逐笔扣减量，包含本单预留。",
+    "difficulty": "complex",
+    "sql": "SELECT record_id,deduction_qty FROM mart.order_evidence WHERE order_no='SO-1001' AND record_type IN ('冻结','其他订单预留','本单预留') AND effective_from<='2026-12-08 10:00' AND effective_to>'2026-12-08 10:00' ORDER BY record_id LIMIT 100",
+    "rows": [
+      [
+        "F-01",
+        6
+      ],
+      [
+        "F-02",
+        4
+      ],
+      [
+        "R-01",
+        0
+      ],
+      [
+        "R-02",
+        20
+      ],
+      [
+        "R-03",
+        10
+      ]
+    ]
+  },
+  {
+    "code": "outbound",
+    "question": "按仓库编码汇总12月2日至12月8日的出库件数，从高到低显示。",
+    "difficulty": "medium",
+    "sql": "SELECT warehouse_code,sum(qty) AS outbound_qty FROM mart.stock_movement WHERE direction='out' AND occurred_at>='2026-12-02' AND occurred_at<'2026-12-09' GROUP BY warehouse_code ORDER BY outbound_qty DESC LIMIT 100",
+    "rows": [
+      [
+        "WH-C",
+        115
+      ],
+      [
+        "WH-D",
+        68
+      ],
+      [
+        "WH-A",
+        45
+      ],
+      [
+        "WH-B",
+        20
+      ]
+    ]
+  },
+  {
+    "code": "inbound",
+    "question": "汇总南宁二仓 12 月 2 日至 8 日的入库件数，显示仓库编码。",
+    "difficulty": "complex",
+    "sql": "SELECT w.warehouse_code,sum(m.qty) AS inbound_qty FROM mart.stock_movement m JOIN mart.warehouse w ON w.warehouse_code=m.warehouse_code WHERE w.warehouse_name='南宁二仓' AND m.direction='in' AND m.occurred_at>='2026-12-02' AND m.occurred_at<'2026-12-09' GROUP BY w.warehouse_code LIMIT 100",
+    "rows": [
+      [
+        "WH-B",
+        130
+      ]
+    ]
+  },
+  {
+    "code": "clarify",
+    "question": "请帮我复核本单能不能发齐。",
+    "difficulty": "simple",
+    "sql": "",
+    "rows": [],
+    "clarify": [
+      "order_no"
+    ]
+  },
+  {
+    "code": "low",
+    "question": "找出低库存商品。",
+    "difficulty": "simple",
+    "sql": "",
+    "rows": [],
+    "clarify": [
+      "threshold"
+    ]
+  }
+]

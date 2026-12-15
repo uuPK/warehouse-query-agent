@@ -1,0 +1,42 @@
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    app_name: str = "仓储智能问数助手"
+    environment: str = "local"
+    database_url: str = (
+        "postgresql+psycopg://warehouse_agent:warehouse_demo@127.0.0.1:5442/warehouse_agent"
+    )
+    llm_provider: str = "deepseek"
+    llm_model: str = "deepseek-chat"
+    llm_base_url: str = "https://api.deepseek.com"
+    llm_timeout_seconds: int = 30
+    llm_proxy_url: str | None = None
+    deepseek_api_key: str = ""
+    openai_api_key: str = ""
+    max_retry: int = 2
+    sql_timeout_seconds: int = 30
+    max_result_rows: int = 1000
+    result_preview_rows: int = 100
+    export_max_rows: int = 100000
+    export_timeout_seconds: int = 60
+    backend_cors_origins: str = "http://localhost:5175,http://127.0.0.1:5175"
+
+    model_config = SettingsConfigDict(env_file=(".env", "../.env"), extra="ignore")
+
+    @property
+    def cors_origins(self) -> list[str]:
+        return [origin.strip() for origin in self.backend_cors_origins.split(",") if origin.strip()]
+
+    @property
+    def active_llm_api_key(self) -> str:
+        if self.llm_provider.lower() == "deepseek":
+            return self.deepseek_api_key
+        return self.openai_api_key
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
